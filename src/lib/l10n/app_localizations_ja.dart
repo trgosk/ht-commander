@@ -1255,6 +1255,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsEnableAgwpeServer => 'AGWPE サーバーを有効化';
 
   @override
+  String get settingsWebVoiceTx => 'wfweb クライアントからの音声送信を許可 (/wfweb)';
+
+  @override
+  String get settingsWebVoiceTxWarning =>
+      'Web サーバーにはログインがありません。アクセスできる人は誰でも無線機で送信できます。信頼できるネットワークまたは VPN 上で、HTTPS リバースプロキシの背後でのみ使用してください。';
+
+  @override
+  String get settingsEnableRigctldServer => 'rigctld (Hamlib) サーバーを有効化';
+
+  @override
+  String get settingsRigctldBindAll => 'すべてのインターフェースで待ち受け';
+
+  @override
+  String get settingsRigctldWarning =>
+      'rigctld には認証がありません。このポートにアクセスできる人は誰でも無線機の周波数を変更できます。';
+
+  @override
   String get settingsEnableBbsWebServer => 'HTTP BBS サーバーを有効化';
 
   @override

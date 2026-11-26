@@ -435,6 +435,11 @@
   "settingsEnableWebServer": "启用 Web 服务器",
   "settingsPort": "端口：",
   "settingsEnableAgwpeServer": "启用 AGWPE 服务器",
+  "settingsWebVoiceTx": "允许 wfweb 客户端发射语音 (/wfweb)",
+  "settingsWebVoiceTxWarning": "Web 服务器没有登录：任何能访问它的人都可以通过电台发射。仅在可信网络或 VPN 中、HTTPS 反向代理之后使用。",
+  "settingsEnableRigctldServer": "启用 rigctld (Hamlib) 服务器",
+  "settingsRigctldBindAll": "在所有网络接口上监听",
+  "settingsRigctldWarning": "rigctld 没有身份验证：任何能访问此端口的人都可以更改电台频率。",
 
   "settingsEnableBbsWebServer": "启用 HTTP BBS 服务器",
 

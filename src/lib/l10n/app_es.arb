@@ -435,6 +435,11 @@
   "settingsEnableWebServer": "Habilitar el servidor web",
   "settingsPort": "Puerto:",
   "settingsEnableAgwpeServer": "Habilitar el servidor AGWPE",
+  "settingsWebVoiceTx": "Permitir la transmisión de voz desde clientes wfweb (/wfweb)",
+  "settingsWebVoiceTxWarning": "El servidor web no tiene inicio de sesión: cualquiera que pueda acceder a él puede transmitir con la radio. Úselo solo en una red de confianza o VPN, detrás de un proxy inverso HTTPS.",
+  "settingsEnableRigctldServer": "Habilitar el servidor rigctld (Hamlib)",
+  "settingsRigctldBindAll": "Escuchar en todas las interfaces",
+  "settingsRigctldWarning": "rigctld no tiene autenticación: cualquiera que pueda acceder a este puerto puede resintonizar la radio.",
 
   "settingsEnableBbsWebServer": "Habilitar el servidor BBS HTTP",
 

@@ -2356,6 +2356,36 @@ abstract class AppLocalizations {
   /// **'Enable AGWPE Server'**
   String get settingsEnableAgwpeServer;
 
+  /// No description provided for @settingsWebVoiceTx.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow voice transmit from wfweb clients (/wfweb)'**
+  String get settingsWebVoiceTx;
+
+  /// No description provided for @settingsWebVoiceTxWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The web server has no login: anyone who can reach it can transmit through the radio. Use it only on a trusted network or VPN, behind an HTTPS reverse proxy.'**
+  String get settingsWebVoiceTxWarning;
+
+  /// No description provided for @settingsEnableRigctldServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable rigctld (Hamlib) Server'**
+  String get settingsEnableRigctldServer;
+
+  /// No description provided for @settingsRigctldBindAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen on all interfaces'**
+  String get settingsRigctldBindAll;
+
+  /// No description provided for @settingsRigctldWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'rigctld has no authentication: anyone who can reach this port can retune the radio.'**
+  String get settingsRigctldWarning;
+
   /// No description provided for @settingsEnableBbsWebServer.
   ///
   /// In en, this message translates to:

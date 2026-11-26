@@ -1298,6 +1298,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsEnableAgwpeServer => 'AGWPE-Server aktivieren';
 
   @override
+  String get settingsWebVoiceTx =>
+      'Sprachsendung von wfweb-Clients erlauben (/wfweb)';
+
+  @override
+  String get settingsWebVoiceTxWarning =>
+      'Der Webserver hat keine Anmeldung: Jeder, der ihn erreicht, kann über das Funkgerät senden. Nur in einem vertrauenswürdigen Netz oder VPN hinter einem HTTPS-Reverse-Proxy verwenden.';
+
+  @override
+  String get settingsEnableRigctldServer =>
+      'rigctld-Server (Hamlib) aktivieren';
+
+  @override
+  String get settingsRigctldBindAll => 'Auf allen Schnittstellen lauschen';
+
+  @override
+  String get settingsRigctldWarning =>
+      'rigctld hat keine Authentifizierung: Jeder, der diesen Port erreicht, kann das Funkgerät umstimmen.';
+
+  @override
   String get settingsEnableBbsWebServer => 'HTTP-BBS-Server aktivieren';
 
   @override

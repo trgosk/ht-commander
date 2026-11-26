@@ -419,6 +419,11 @@
   "settingsEnableWebServer": "Abilita server web",
   "settingsPort": "Porta:",
   "settingsEnableAgwpeServer": "Abilita server AGWPE",
+  "settingsWebVoiceTx": "Consenti la trasmissione vocale dai client wfweb (/wfweb)",
+  "settingsWebVoiceTxWarning": "Il server web non ha accesso con password: chiunque possa raggiungerlo può trasmettere con la radio. Usalo solo su una rete fidata o VPN, dietro un proxy inverso HTTPS.",
+  "settingsEnableRigctldServer": "Abilita server rigctld (Hamlib)",
+  "settingsRigctldBindAll": "Ascolta su tutte le interfacce",
+  "settingsRigctldWarning": "rigctld non ha autenticazione: chiunque possa raggiungere questa porta può risintonizzare la radio.",
 
   "settingsEnableBbsWebServer": "Abilita server BBS HTTP",
 

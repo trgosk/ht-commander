@@ -112,6 +112,7 @@ The following features are available on Windows, Linux, macOS, Android.
 The following are for desktop platforms only: Windows, Linux, macOS.
 
 - [AGWPE Protocol](https://ylianst.github.io/HTCommanderSite/features/agwpe.html). Supports routing other application's traffic over the radio using the AGWPE protocol.
+- Remote operation. A Hamlib rigctld server lets programs such as POTACAT tune the radio. A wfweb-compatible voice endpoint (`/wfweb`) lets a browser push-to-talk strip listen and transmit through it.
 
 ### Technology Blog
 

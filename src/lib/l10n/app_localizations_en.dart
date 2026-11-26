@@ -1274,6 +1274,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEnableAgwpeServer => 'Enable AGWPE Server';
 
   @override
+  String get settingsWebVoiceTx =>
+      'Allow voice transmit from wfweb clients (/wfweb)';
+
+  @override
+  String get settingsWebVoiceTxWarning =>
+      'The web server has no login: anyone who can reach it can transmit through the radio. Use it only on a trusted network or VPN, behind an HTTPS reverse proxy.';
+
+  @override
+  String get settingsEnableRigctldServer => 'Enable rigctld (Hamlib) Server';
+
+  @override
+  String get settingsRigctldBindAll => 'Listen on all interfaces';
+
+  @override
+  String get settingsRigctldWarning =>
+      'rigctld has no authentication: anyone who can reach this port can retune the radio.';
+
+  @override
   String get settingsEnableBbsWebServer => 'Enable HTTP BBS Server';
 
   @override

@@ -879,6 +879,11 @@
   "settingsAgentApiWarning": "Clients with this token can read this station's packet capture and logs, and can lock radios, run the BBS and make XARA connections, which transmit. A banner with a Stop button is shown while an agent is connected. Share the token only with tools you trust, and never expose the web server port to the internet.",
   "settingsPort": "Port:",
   "settingsEnableAgwpeServer": "Enable AGWPE Server",
+  "settingsWebVoiceTx": "Allow voice transmit from wfweb clients (/wfweb)",
+  "settingsWebVoiceTxWarning": "The web server has no login: anyone who can reach it can transmit through the radio. Use it only on a trusted network or VPN, behind an HTTPS reverse proxy.",
+  "settingsEnableRigctldServer": "Enable rigctld (Hamlib) Server",
+  "settingsRigctldBindAll": "Listen on all interfaces",
+  "settingsRigctldWarning": "rigctld has no authentication: anyone who can reach this port can retune the radio.",
 
   "settingsEnableBbsWebServer": "Enable HTTP BBS Server",
 

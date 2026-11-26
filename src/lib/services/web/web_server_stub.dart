@@ -24,9 +24,13 @@ typedef WebSocketBinaryCallback =
 
 /// Inert web stub of a connected WebSocket client.
 class WebSocketClient {
-  WebSocketClient(this.id);
+  WebSocketClient(this.id, {this.path = WebServer.webSocketPath});
 
   final int id;
+
+  final String path;
+
+  bool get isWfweb => path == WebServer.wfwebPath;
 
   void sendText(String message) {}
 
@@ -36,6 +40,10 @@ class WebSocketClient {
 /// Inert web stub of the static web + WebSocket server.
 class WebServer {
   WebServer(this.port);
+
+  static const String webSocketPath = '/websocket.aspx';
+
+  static const String wfwebPath = '/wfweb';
 
   final int port;
 

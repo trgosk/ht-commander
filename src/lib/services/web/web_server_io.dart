@@ -36,11 +36,19 @@ typedef WebSocketBinaryCallback =
 
 /// A single connected WebSocket client.
 class WebSocketClient {
-  WebSocketClient(this.id, this._socket);
+  WebSocketClient(this.id, this._socket, {this.path = WebServer.webSocketPath});
 
   /// Monotonically increasing client identifier.
   final int id;
   final WebSocket _socket;
+
+  /// The endpoint the client connected to: [WebServer.webSocketPath] for the
+  /// HTCommander web UI bridge, [WebServer.wfwebPath] for wfweb-protocol
+  /// voice clients (handlers/wfweb_bridge.dart).
+  final String path;
+
+  /// Whether this is a wfweb-protocol client rather than the web UI bridge.
+  bool get isWfweb => path == WebServer.wfwebPath;
 
   /// Sends a text frame to this client.
   void sendText(String message) {
@@ -74,8 +82,11 @@ class WebSocketClient {
 class WebServer {
   WebServer(this.port) : _broker = DataBrokerClient();
 
-  /// The WebSocket endpoint the browser connects to.
-  static const String _webSocketPath = '/websocket.aspx';
+  /// The WebSocket endpoint the HTCommander web UI connects to.
+  static const String webSocketPath = '/websocket.aspx';
+
+  /// The wfweb-compatible voice endpoint (handlers/wfweb_bridge.dart).
+  static const String wfwebPath = '/wfweb';
 
   final int port;
   final DataBrokerClient _broker;
@@ -109,8 +120,8 @@ class WebServer {
   /// from [port] only when [port] is `0` (ephemeral port selection).
   int? get boundPort => _server?.port;
 
-  /// Number of currently connected WebSocket clients.
-  int get clientCount => _clients.length;
+  /// Number of connected web UI bridge clients (wfweb clients excluded).
+  int get clientCount => _clients.values.where((c) => !c.isWfweb).length;
 
   /// Starts the web server. Returns `true` on success.
   Future<bool> start() async {
@@ -151,17 +162,18 @@ class WebServer {
     _broker.dispose();
   }
 
-  /// Sends a text message to every connected WebSocket client.
+  /// Sends a text message to every web UI bridge client. wfweb clients speak
+  /// a different protocol and are addressed by the wfweb bridge directly.
   void broadcastText(String message) {
     for (final client in _clients.values) {
-      client.sendText(message);
+      if (!client.isWfweb) client.sendText(message);
     }
   }
 
-  /// Sends a binary message to every connected WebSocket client.
+  /// Sends a binary message to every web UI bridge client (not wfweb ones).
   void broadcastBinary(List<int> data) {
     for (final client in _clients.values) {
-      client.sendBinary(data);
+      if (!client.isWfweb) client.sendBinary(data);
     }
   }
 
@@ -175,7 +187,9 @@ class WebServer {
   }
 
   Future<void> _handleWebSocket(HttpRequest request) async {
-    if (request.uri.path != _webSocketPath) {
+    var path = request.uri.path;
+    if (path == '$wfwebPath/') path = wfwebPath;
+    if (path != webSocketPath && path != wfwebPath) {
       request.response.statusCode = HttpStatus.notFound;
       request.response.write('404 - Not Found');
       await request.response.close();
@@ -190,9 +204,12 @@ class WebServer {
     }
 
     final clientId = _nextClientId++;
-    final client = WebSocketClient(clientId, socket);
+    final client = WebSocketClient(clientId, socket, path: path);
     _clients[clientId] = client;
-    _broker.logInfo('[WebServer] WebSocket client $clientId connected');
+    _broker.logInfo(
+      '[WebServer] WebSocket client $clientId connected'
+      '${client.isWfweb ? ' (wfweb)' : ''}',
+    );
     onClientConnected?.call(client);
 
     socket.listen(

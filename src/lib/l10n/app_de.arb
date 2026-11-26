@@ -435,6 +435,11 @@
   "settingsEnableWebServer": "Webserver aktivieren",
   "settingsPort": "Port:",
   "settingsEnableAgwpeServer": "AGWPE-Server aktivieren",
+  "settingsWebVoiceTx": "Sprachsendung von wfweb-Clients erlauben (/wfweb)",
+  "settingsWebVoiceTxWarning": "Der Webserver hat keine Anmeldung: Jeder, der ihn erreicht, kann über das Funkgerät senden. Nur in einem vertrauenswürdigen Netz oder VPN hinter einem HTTPS-Reverse-Proxy verwenden.",
+  "settingsEnableRigctldServer": "rigctld-Server (Hamlib) aktivieren",
+  "settingsRigctldBindAll": "Auf allen Schnittstellen lauschen",
+  "settingsRigctldWarning": "rigctld hat keine Authentifizierung: Jeder, der diesen Port erreicht, kann das Funkgerät umstimmen.",
 
   "settingsEnableBbsWebServer": "HTTP-BBS-Server aktivieren",
 

@@ -435,6 +435,11 @@
   "settingsEnableWebServer": "Activer le serveur Web",
   "settingsPort": "Port :",
   "settingsEnableAgwpeServer": "Activer le serveur AGWPE",
+  "settingsWebVoiceTx": "Autoriser l'émission vocale depuis les clients wfweb (/wfweb)",
+  "settingsWebVoiceTxWarning": "Le serveur web n'a pas d'authentification : toute personne qui peut l'atteindre peut émettre avec la radio. À utiliser uniquement sur un réseau de confiance ou un VPN, derrière un proxy inverse HTTPS.",
+  "settingsEnableRigctldServer": "Activer le serveur rigctld (Hamlib)",
+  "settingsRigctldBindAll": "Écouter sur toutes les interfaces",
+  "settingsRigctldWarning": "rigctld n'a pas d'authentification : toute personne qui peut atteindre ce port peut changer la fréquence de la radio.",
 
   "settingsEnableBbsWebServer": "Activer le serveur BBS HTTP",
 

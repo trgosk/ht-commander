@@ -38,18 +38,29 @@ import '../services/stored_chat_history.dart';
 import '../services/web/web_server.dart';
 import '../winlink/winlink_mail.dart';
 import 'agent_api.dart';
+import 'remote_rig.dart';
+import 'wfweb_bridge.dart';
 
 /// Manages the lifecycle of the [WebServer] and bridges WebSocket clients to the
 /// radio, based on app settings.
 class WebServerHandler {
-  WebServerHandler() : _broker = DataBrokerClient() {
+  WebServerHandler({RemoteRig? rig}) : _broker = DataBrokerClient() {
     _agent = AgentApi(_broker);
+    _wfweb = WfwebBridge(
+      rig: rig ?? BrokerRemoteRig(),
+      txAllowed: () =>
+          (_broker.getValue<int>(0, webVoiceTxSetting, 0) ?? 0) == 1,
+      onLog: _broker.logInfo,
+    );
   }
 
   final DataBrokerClient _broker;
 
   /// Opt-in, token-authenticated automation channel (`agent:` messages).
   late final AgentApi _agent;
+
+  /// wfweb-compatible voice clients (`/wfweb`, e.g. POTACAT's PTT strip).
+  late final WfwebBridge _wfweb;
 
   WebServer? _server;
   bool _enabled = false;
@@ -103,6 +114,18 @@ class WebServerHandler {
       deviceId: 0,
       names: <String>['webServerEnabled', 'webServerPort'],
       callback: _onSettingChanged,
+    );
+    // wfweb voice: transmit permission, and unkey requests (rigctld `T 0`).
+    _broker.subscribe(
+      deviceId: 0,
+      name: webVoiceTxSetting,
+      callback: _onWebVoiceTxSettingChanged,
+    );
+    _broker.subscribe(
+      deviceId: 1,
+      name: remoteVoiceReleaseEvent,
+      callback: (_, _, data) =>
+          _wfweb.forceUnkey(data is String ? data : 'release requested'),
     );
     _broker.subscribe(
       deviceId: 1,
@@ -205,6 +228,14 @@ class WebServerHandler {
     }
   }
 
+  void _onWebVoiceTxSettingChanged(int deviceId, String name, Object? data) {
+    if (_disposed) return;
+    if ((data is int ? data : 0) != 1) {
+      _wfweb.forceUnkey('web voice transmit disabled');
+    }
+    _wfweb.broadcastRigInfo();
+  }
+
   void _onConnectedRadiosChanged(int deviceId, String name, Object? data) {
     if (_disposed) return;
     final previousTarget = _targetRadioDeviceId;
@@ -231,6 +262,9 @@ class WebServerHandler {
   /// disconnect/reconnect cycle makes the client re-fetch the radio's device
   /// info, channels, settings and status.
   void _repointBrowsers() {
+    // A wfweb transmission was keyed on the previous radio.
+    _wfweb.forceUnkey('shared radio changed');
+    _wfweb.broadcastRigInfo();
     final server = _server;
     if (server == null || server.clientCount == 0) return;
     server.broadcastText('disconnected');
@@ -304,6 +338,7 @@ class WebServerHandler {
     if (_disposed) return;
     if (deviceId != _targetRadioDeviceId) return;
     final state = data is String ? data : 'Disconnected';
+    _wfweb.onRadioState(state == 'Connected');
     _server?.broadcastText(_stateMessageFor(state));
   }
 
@@ -322,6 +357,10 @@ class WebServerHandler {
 
   void _onClientConnected(WebSocketClient client) {
     if (_disposed) return;
+    if (client.isWfweb) {
+      _wfweb.addClient(_WfwebSocketPeer(client));
+      return;
+    }
     // Report the current radio status to the freshly connected browser.
     client.sendText(_stateMessageFor(_currentRadioState));
     // Send the host's radio list so the browser shows the current radio name
@@ -710,6 +749,10 @@ class WebServerHandler {
 
   void _onTextMessage(WebSocketClient client, String message) {
     if (_disposed) return;
+    if (client.isWfweb) {
+      _wfweb.handleText(client.id, message);
+      return;
+    }
     // Automation clients (test agents) use their own authenticated channel.
     if (_agent.handle(client, message)) return;
     if (message.startsWith('storedhistory:')) {
@@ -779,6 +822,10 @@ class WebServerHandler {
 
   void _onBinaryMessage(WebSocketClient client, Uint8List data) {
     if (_disposed) return;
+    if (client.isWfweb) {
+      _wfweb.handleBinary(client.id, data);
+      return;
+    }
     final target = _targetRadioDeviceId;
     if (target < 0 || data.length < 4) return;
     // The browser sends raw GATT command frames; hand them to the radio.
@@ -813,12 +860,17 @@ class WebServerHandler {
     if (server == null) return;
     if (PcmPlayer.playbackTap == _onHostPcm) PcmPlayer.playbackTap = null;
     _audioClients.clear();
+    _wfweb.reset();
     _server = null;
     server.dispose();
   }
 
   void _onClientDisconnected(WebSocketClient client) {
     if (_disposed) return;
+    if (client.isWfweb) {
+      _wfweb.removeClient(client.id);
+      return;
+    }
     _audioClients.remove(client.id);
     _agent.remove(client);
   }
@@ -826,7 +878,9 @@ class WebServerHandler {
   /// Mirrors a buffer of host playback audio to every opted-in browser as a
   /// tagged binary frame (`[magic, channels, rateLo, rateHi]` + PCM).
   void _onHostPcm(Int16List pcm, int sampleRate, int channels) {
-    if (_disposed || _audioClients.isEmpty) return;
+    if (_disposed) return;
+    _wfweb.onHostPcm(pcm, sampleRate, channels);
+    if (_audioClients.isEmpty) return;
     final pcmBytes = pcm.buffer.asUint8List(
       pcm.offsetInBytes,
       pcm.lengthInBytes,
@@ -848,6 +902,23 @@ class WebServerHandler {
     _disposed = true;
     _agent.dispose();
     _stopServer();
+    _wfweb.dispose();
     _broker.dispose();
   }
+}
+
+/// Adapts a `/wfweb` [WebSocketClient] to the bridge's peer interface.
+class _WfwebSocketPeer implements WfwebPeer {
+  _WfwebSocketPeer(this._client);
+
+  final WebSocketClient _client;
+
+  @override
+  int get id => _client.id;
+
+  @override
+  void sendText(String message) => _client.sendText(message);
+
+  @override
+  void sendBinary(List<int> data) => _client.sendBinary(data);
 }

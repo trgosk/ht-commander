@@ -105,6 +105,7 @@ class _SettingsDialogState extends State<SettingsDialog>
   late TextEditingController _repeaterBookTokenController;
   late TextEditingController _webPortController;
   late TextEditingController _agwpePortController;
+  late TextEditingController _rigctldPortController;
   late TextEditingController _bbsWebPortController;
   late TextEditingController _airplaneUrlController;
   late TextEditingController _customMapUrlController;
@@ -355,6 +356,9 @@ class _SettingsDialogState extends State<SettingsDialog>
     _agwpePortController = TextEditingController(
       text: _settings.agwpeServerPort.toString(),
     );
+    _rigctldPortController = TextEditingController(
+      text: _settings.rigctldPort.toString(),
+    );
     _bbsWebPortController = TextEditingController(
       text: _settings.bbsWebServerPort.toString(),
     );
@@ -447,6 +451,7 @@ class _SettingsDialogState extends State<SettingsDialog>
     _repeaterBookTokenController.dispose();
     _webPortController.dispose();
     _agwpePortController.dispose();
+    _rigctldPortController.dispose();
     _bbsWebPortController.dispose();
     _airplaneUrlController.dispose();
     _customMapUrlController.dispose();
@@ -975,6 +980,7 @@ class _SettingsDialogState extends State<SettingsDialog>
     _settings.repeaterBookToken = _repeaterBookTokenController.text.trim();
     _settings.webServerPort = int.tryParse(_webPortController.text) ?? 8080;
     _settings.agwpeServerPort = int.tryParse(_agwpePortController.text) ?? 8000;
+    _settings.rigctldPort = int.tryParse(_rigctldPortController.text) ?? 4532;
     final bbsWebPort = int.tryParse(_bbsWebPortController.text.trim());
     _settings.bbsWebServerPort =
         (bbsWebPort != null && bbsWebPort > 0 && bbsWebPort < 65536)
@@ -3865,6 +3871,129 @@ class _SettingsDialogState extends State<SettingsDialog>
     );
   }
 
+  /// Under the web server: allow voice transmit from wfweb-protocol clients
+  /// (the `/wfweb` endpoint), with a warning while it is on.
+  Widget _buildWebVoiceTxSettings(AppLocalizations l10n) {
+    final bool webOn = _settings.webServerEnabled;
+    void setEnabled(bool on) =>
+        setState(() => _settings.webVoiceTxEnabled = on);
+    return Padding(
+      padding: const EdgeInsets.only(left: 36, top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Checkbox(
+                value: _settings.webVoiceTxEnabled,
+                onChanged: webOn ? (v) => setEnabled(v ?? false) : null,
+              ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: webOn
+                      ? () => setEnabled(!_settings.webVoiceTxEnabled)
+                      : null,
+                  child: Text(l10n.settingsWebVoiceTx),
+                ),
+              ),
+            ],
+          ),
+          if (_settings.webVoiceTxEnabled)
+            Padding(
+              padding: const EdgeInsets.only(left: 12, top: 4),
+              child: Text(
+                l10n.settingsWebVoiceTxWarning,
+                style: DialogStyles.bodyStyle.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The Hamlib rigctld server: enable, port and "listen on all interfaces".
+  Widget _buildRigctldSettings(AppLocalizations l10n) {
+    final bool on = _settings.rigctldEnabled;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Checkbox(
+              value: on,
+              onChanged: (value) =>
+                  setState(() => _settings.rigctldEnabled = value ?? false),
+            ),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => setState(
+                  () => _settings.rigctldEnabled = !_settings.rigctldEnabled,
+                ),
+                child: Text(l10n.settingsEnableRigctldServer),
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 48),
+          child: Row(
+            children: [
+              Text(l10n.settingsPort, style: DialogStyles.labelStyle),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 100,
+                child: TextField(
+                  controller: _rigctldPortController,
+                  enabled: on,
+                  keyboardType: TextInputType.number,
+                  decoration: _inputDecoration(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 36, top: 4),
+          child: Row(
+            children: [
+              Checkbox(
+                value: _settings.rigctldBindAll,
+                onChanged: on
+                    ? (value) => setState(
+                        () => _settings.rigctldBindAll = value ?? false,
+                      )
+                    : null,
+              ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: on
+                      ? () => setState(
+                          () => _settings.rigctldBindAll =
+                              !_settings.rigctldBindAll,
+                        )
+                      : null,
+                  child: Text(l10n.settingsRigctldBindAll),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (on && _settings.rigctldBindAll)
+          Padding(
+            padding: const EdgeInsets.only(left: 48, top: 4),
+            child: Text(
+              l10n.settingsRigctldWarning,
+              style: DialogStyles.bodyStyle.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _buildServersTab() {
     final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
@@ -3923,6 +4052,7 @@ class _SettingsDialogState extends State<SettingsDialog>
                   ),
                 ),
                 _buildAgentApiSettings(l10n),
+                _buildWebVoiceTxSettings(l10n),
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 16),
@@ -3966,6 +4096,10 @@ class _SettingsDialogState extends State<SettingsDialog>
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 16),
+                _buildRigctldSettings(l10n),
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 16),

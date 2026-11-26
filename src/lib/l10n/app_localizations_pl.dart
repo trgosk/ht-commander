@@ -1294,6 +1294,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsEnableAgwpeServer => 'Włącz serwer AGWPE';
 
   @override
+  String get settingsWebVoiceTx =>
+      'Zezwalaj na nadawanie głosu z klientów wfweb (/wfweb)';
+
+  @override
+  String get settingsWebVoiceTxWarning =>
+      'Serwer WWW nie ma logowania: każdy, kto ma do niego dostęp, może nadawać przez radio. Używaj go tylko w zaufanej sieci lub VPN, za odwrotnym proxy HTTPS.';
+
+  @override
+  String get settingsEnableRigctldServer => 'Włącz serwer rigctld (Hamlib)';
+
+  @override
+  String get settingsRigctldBindAll => 'Nasłuchuj na wszystkich interfejsach';
+
+  @override
+  String get settingsRigctldWarning =>
+      'rigctld nie ma uwierzytelniania: każdy, kto ma dostęp do tego portu, może przestroić radio.';
+
+  @override
   String get settingsEnableBbsWebServer => 'Włącz serwer BBS HTTP';
 
   @override

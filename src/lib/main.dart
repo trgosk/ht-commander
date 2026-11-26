@@ -42,6 +42,7 @@ import 'handlers/bbs_handler.dart';
 import 'handlers/bbs_monitor.dart';
 import 'handlers/bbs_store.dart';
 import 'handlers/agwpe_handler.dart';
+import 'handlers/rigctld_handler.dart';
 import 'handlers/web_server_handler.dart';
 import 'handlers/web_bbs_handler.dart';
 import 'handlers/home_assistant_handler.dart';
@@ -646,6 +647,15 @@ Future<void> _startApp(List<String> args) async {
     final agwpeHandler = AgwpeHandler();
     agwpeHandler.init();
     DataBroker.addDataHandler('AgwpeHandler', agwpeHandler);
+  }
+
+  // Register the rigctld handler (desktop only) so that, when enabled in
+  // settings, Hamlib clients such as POTACAT can tune the shared radio's VFO
+  // over the rigctld TCP protocol. Not available on web/iOS/Android.
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    final rigctldHandler = RigctldHandler();
+    rigctldHandler.init();
+    DataBroker.addDataHandler('RigctldHandler', rigctldHandler);
   }
 
   // Register the web server handler (desktop only) so that, when enabled in

@@ -1284,6 +1284,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsEnableAgwpeServer => 'AGWPE सर्वर सक्षम करें';
 
   @override
+  String get settingsWebVoiceTx =>
+      'wfweb क्लाइंट से वॉइस ट्रांसमिट की अनुमति दें (/wfweb)';
+
+  @override
+  String get settingsWebVoiceTxWarning =>
+      'वेब सर्वर में लॉगिन नहीं है: जो भी इस तक पहुँच सकता है, वह रेडियो से ट्रांसमिट कर सकता है। इसे केवल विश्वसनीय नेटवर्क या VPN पर, HTTPS रिवर्स प्रॉक्सी के पीछे उपयोग करें।';
+
+  @override
+  String get settingsEnableRigctldServer => 'rigctld (Hamlib) सर्वर सक्षम करें';
+
+  @override
+  String get settingsRigctldBindAll => 'सभी इंटरफ़ेस पर सुनें';
+
+  @override
+  String get settingsRigctldWarning =>
+      'rigctld में प्रमाणीकरण नहीं है: जो भी इस पोर्ट तक पहुँच सकता है, वह रेडियो की फ़्रीक्वेंसी बदल सकता है।';
+
+  @override
   String get settingsEnableBbsWebServer => 'HTTP BBS सर्वर सक्षम करें';
 
   @override

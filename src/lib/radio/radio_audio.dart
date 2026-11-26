@@ -550,8 +550,19 @@ class RadioAudio {
 
     try {
       // Open the audio playback device (root isolate) and spawn the audio
-      // engine before we start pumping bytes into it.
-      await _initPcmSound();
+      // engine before we start pumping bytes into it. A station without a
+      // usable output device (e.g. a headless Raspberry Pi) still runs the
+      // radio audio channel: transmit works, and received audio is still
+      // mirrored to web clients (see [_playPcm]).
+      try {
+        await _initPcmSound();
+      } catch (e) {
+        _debug('No local audio output ($e); continuing without playback.');
+        // Undo the shared player's owner registration from the failed setup.
+        try {
+          await _pcm.release();
+        } catch (_) {}
+      }
       await _ensureEngine();
       _nativeRxPlayback =
           !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
@@ -785,10 +796,16 @@ class RadioAudio {
   }
 
   Future<void> _playPcm(Int16List pcm, {bool received = false}) async {
-    if (!_running || !_pcmSoundReady) return;
+    if (!_running) return;
     // Only the radio selected in the main form is audible. Non-selected radios
     // still decode, record and process data; they just don't feed the speaker.
     if (!_isAudibleRadio) return;
+    if (!_pcmSoundReady) {
+      // No local output device: the shared player never opens, so its feed
+      // tap never runs. Mirror received audio to web clients directly.
+      if (received) PcmPlayer.playbackTap?.call(pcm, _sampleRate, 1);
+      return;
+    }
     if (_nativeRxPlayback && received) {
       // The speaker already received these samples on the Bluetooth reader.
       // Preserve the full-volume browser mirror without feeding it twice.

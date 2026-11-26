@@ -1240,6 +1240,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEnableAgwpeServer => '启用 AGWPE 服务器';
 
   @override
+  String get settingsWebVoiceTx => '允许 wfweb 客户端发射语音 (/wfweb)';
+
+  @override
+  String get settingsWebVoiceTxWarning =>
+      'Web 服务器没有登录：任何能访问它的人都可以通过电台发射。仅在可信网络或 VPN 中、HTTPS 反向代理之后使用。';
+
+  @override
+  String get settingsEnableRigctldServer => '启用 rigctld (Hamlib) 服务器';
+
+  @override
+  String get settingsRigctldBindAll => '在所有网络接口上监听';
+
+  @override
+  String get settingsRigctldWarning => 'rigctld 没有身份验证：任何能访问此端口的人都可以更改电台频率。';
+
+  @override
   String get settingsEnableBbsWebServer => '启用 HTTP BBS 服务器';
 
   @override

@@ -85,6 +85,10 @@ class AppSettings {
   String agentApiToken;
   bool agwpeServerEnabled;
   int agwpeServerPort;
+  bool webVoiceTxEnabled;
+  bool rigctldEnabled;
+  int rigctldPort;
+  bool rigctldBindAll;
 
   /// Public, unauthenticated web terminal for the BBS (see WebBbsHandler).
   bool bbsWebServerEnabled;
@@ -235,6 +239,10 @@ class AppSettings {
     this.agentApiToken = '',
     this.agwpeServerEnabled = false,
     this.agwpeServerPort = 8000,
+    this.webVoiceTxEnabled = false,
+    this.rigctldEnabled = false,
+    this.rigctldPort = 4532,
+    this.rigctldBindAll = false,
     this.bbsWebServerEnabled = false,
     this.bbsWebServerPort = 8023,
     this.bbsFileUploadsEnabled = true,
@@ -299,6 +307,10 @@ class AppSettings {
     String? agentApiToken,
     bool? agwpeServerEnabled,
     int? agwpeServerPort,
+    bool? webVoiceTxEnabled,
+    bool? rigctldEnabled,
+    int? rigctldPort,
+    bool? rigctldBindAll,
     bool? bbsWebServerEnabled,
     int? bbsWebServerPort,
     bool? bbsFileUploadsEnabled,
@@ -365,6 +377,10 @@ class AppSettings {
       agentApiToken: agentApiToken ?? this.agentApiToken,
       agwpeServerEnabled: agwpeServerEnabled ?? this.agwpeServerEnabled,
       agwpeServerPort: agwpeServerPort ?? this.agwpeServerPort,
+      webVoiceTxEnabled: webVoiceTxEnabled ?? this.webVoiceTxEnabled,
+      rigctldEnabled: rigctldEnabled ?? this.rigctldEnabled,
+      rigctldPort: rigctldPort ?? this.rigctldPort,
+      rigctldBindAll: rigctldBindAll ?? this.rigctldBindAll,
       bbsWebServerEnabled: bbsWebServerEnabled ?? this.bbsWebServerEnabled,
       bbsWebServerPort: bbsWebServerPort ?? this.bbsWebServerPort,
       bbsFileUploadsEnabled:
@@ -487,6 +503,13 @@ class AppSettings {
           (DataBroker.getValue<int>(0, 'agwpeServerEnabled', 0) ?? 0) == 1,
       agwpeServerPort:
           DataBroker.getValue<int>(0, 'agwpeServerPort', 8000) ?? 8000,
+      webVoiceTxEnabled:
+          (DataBroker.getValue<int>(0, 'webVoiceTxEnabled', 0) ?? 0) == 1,
+      rigctldEnabled:
+          (DataBroker.getValue<int>(0, 'rigctldEnabled', 0) ?? 0) == 1,
+      rigctldPort: DataBroker.getValue<int>(0, 'rigctldPort', 4532) ?? 4532,
+      rigctldBindAll:
+          (DataBroker.getValue<int>(0, 'rigctldBindAll', 0) ?? 0) == 1,
       bbsWebServerEnabled:
           (DataBroker.getValue<int>(0, 'bbsWebServerEnabled', 0) ?? 0) == 1,
       bbsWebServerPort:
@@ -686,6 +709,24 @@ class AppSettings {
       deviceId: 0,
       name: 'agwpeServerPort',
       data: agwpeServerPort,
+    );
+    DataBroker.dispatch(
+      deviceId: 0,
+      name: 'webVoiceTxEnabled',
+      data: webVoiceTxEnabled ? 1 : 0,
+    );
+    // Port and interface before the enable flag, so the server starts once
+    // with the final configuration.
+    DataBroker.dispatch(deviceId: 0, name: 'rigctldPort', data: rigctldPort);
+    DataBroker.dispatch(
+      deviceId: 0,
+      name: 'rigctldBindAll',
+      data: rigctldBindAll ? 1 : 0,
+    );
+    DataBroker.dispatch(
+      deviceId: 0,
+      name: 'rigctldEnabled',
+      data: rigctldEnabled ? 1 : 0,
     );
     DataBroker.dispatch(
       deviceId: 0,
